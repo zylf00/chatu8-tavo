@@ -1,0 +1,17 @@
+{
+  "name": "st-chatu8-tavo-port",
+  "version": "1.2.25",
+  "private": true,
+  "description": "Native Tavo adaptation of st-chatu8 (AFPL v9)",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "build": "node scripts/build.cjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.0",
+    "jsdom": "26.1.0"
+  }
+}

@@ -1,0 +1,1026 @@
+{
+  "specVersion": 2,
+  "id": "com.damoshen123.chatu8-tavo",
+  "name": {
+    "$t": "plugin.name"
+  },
+  "version": "1.2.25",
+  "entry": "entry.js",
+  "author": "从前跟你一样",
+  "description": {
+    "$t": "plugin.description"
+  },
+  "releaseNotes": {
+    "$t": "releaseNotes.1_2_25"
+  },
+  "minAppVersion": "1.10.0",
+  "localization": {
+    "defaultLocale": "zh-CN",
+    "resources": {
+      "en": "locales/en.json",
+      "zh-CN": "locales/zh-CN.json"
+    }
+  },
+  "cover": "icons/cover.png",
+  "permissions": [
+    "input",
+    "message",
+    "generate",
+    "variable",
+    "file",
+    "network",
+    "lorebook"
+  ],
+  "contributes": {
+    "visible": {
+      "inputActions": true,
+      "sidebar": true,
+      "lastMessageActions": true,
+      "chat": true
+    },
+    "inputActions": [
+      {
+        "id": "chatu8-panel",
+        "label": {
+          "$t": "actions.panel"
+        }
+      },
+      {
+        "id": "chatu8-quick",
+        "label": {
+          "$t": "actions.quick"
+        }
+      },
+      {
+        "id": "chatu8-float-toggle",
+        "label": {
+          "$t": "actions.floatToggle"
+        }
+      }
+    ],
+    "sidebar": [
+      {
+        "id": "chatu8-panel",
+        "label": {
+          "$t": "actions.panel"
+        }
+      }
+    ],
+    "lastMessageActions": [
+      {
+        "id": "chatu8-illustrate",
+        "label": {
+          "$t": "actions.illustrate"
+        },
+        "icon": "icons/illustrate.png",
+        "role": "character"
+      }
+    ],
+    "htmlFragments": [
+      {
+        "id": "chatu8-panel",
+        "src": "ui/panel.html",
+        "mount": "/chat/body/end"
+      }
+    ],
+    "settings": {
+      "schema": [
+        {
+          "type": "info",
+          "icon": "info",
+          "text": {
+            "$t": "settings.intro"
+          }
+        },
+        {
+          "type": "header",
+          "label": {
+            "$t": "settings.basics"
+          }
+        },
+        {
+          "key": "enabled",
+          "type": "switch",
+          "label": {
+            "$t": "settings.enabled"
+          },
+          "default": true
+        },
+        {
+          "key": "autoGenerate",
+          "type": "switch",
+          "label": {
+            "$t": "settings.autoGenerate"
+          },
+          "description": {
+            "$t": "settings.autoGenerate.desc"
+          },
+          "default": true
+        },
+        {
+          "key": "startTag",
+          "type": "text",
+          "label": {
+            "$t": "settings.startTag"
+          },
+          "default": "image###",
+          "when": "config.autoGenerate",
+          "placeholder": ""
+        },
+        {
+          "key": "endTag",
+          "type": "text",
+          "label": {
+            "$t": "settings.endTag"
+          },
+          "default": "###",
+          "when": "config.autoGenerate",
+          "placeholder": ""
+        },
+        {
+          "key": "maxImages",
+          "type": "slider",
+          "label": {
+            "$t": "settings.maxImages"
+          },
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 2,
+          "when": "config.autoGenerate"
+        },
+        {
+          "type": "break"
+        },
+        {
+          "type": "header",
+          "label": {
+            "$t": "settings.float"
+          }
+        },
+        {
+          "key": "floatEnabled",
+          "type": "switch",
+          "label": {
+            "$t": "settings.floatEnabled"
+          },
+          "description": {
+            "$t": "settings.floatEnabled.desc"
+          },
+          "default": true
+        },
+        {
+          "key": "floatHeight",
+          "type": "slider",
+          "label": {
+            "$t": "settings.floatHeight"
+          },
+          "description": {
+            "$t": "settings.floatHeight.desc"
+          },
+          "min": 20,
+          "max": 75,
+          "step": 5,
+          "default": 50,
+          "when": "config.floatEnabled"
+        },
+        {
+          "key": "floatTop",
+          "type": "slider",
+          "label": {
+            "$t": "settings.floatTop"
+          },
+          "description": {
+            "$t": "settings.floatTop.desc"
+          },
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "default": 0,
+          "when": "config.floatEnabled"
+        },
+        {
+          "key": "floatFit",
+          "type": "select",
+          "label": {
+            "$t": "settings.floatFit"
+          },
+          "description": {
+            "$t": "settings.floatFit.desc"
+          },
+          "default": "cover",
+          "options": [
+            {
+              "value": "cover",
+              "label": {
+                "$t": "settings.floatFit.cover"
+              }
+            },
+            {
+              "value": "contain",
+              "label": {
+                "$t": "settings.floatFit.contain"
+              }
+            }
+          ],
+          "when": "config.floatEnabled"
+        },
+        {
+          "key": "floatReserve",
+          "type": "switch",
+          "label": {
+            "$t": "settings.floatReserve"
+          },
+          "description": {
+            "$t": "settings.floatReserve.desc"
+          },
+          "default": true,
+          "when": "config.floatEnabled"
+        },
+        {
+          "type": "break"
+        },
+        {
+          "type": "header",
+          "label": {
+            "$t": "settings.auto"
+          }
+        },
+        {
+          "key": "promptSource",
+          "type": "select",
+          "label": {
+            "$t": "settings.promptSource"
+          },
+          "description": {
+            "$t": "settings.promptSource.desc"
+          },
+          "default": "planner",
+          "options": [
+            {
+              "value": "planner",
+              "label": {
+                "$t": "settings.promptSource.planner"
+              }
+            },
+            {
+              "value": "worldbook",
+              "label": {
+                "$t": "settings.promptSource.worldbook"
+              }
+            }
+          ],
+          "when": "config.autoGenerate"
+        },
+        {
+          "key": "autoIllustrate",
+          "type": "switch",
+          "label": {
+            "$t": "settings.autoIllustrate"
+          },
+          "description": {
+            "$t": "settings.autoIllustrate.desc"
+          },
+          "default": true,
+          "when": "config.autoGenerate && config.promptSource == 'planner'"
+        },
+        {
+          "key": "autoIllustrateMode",
+          "type": "select",
+          "label": {
+            "$t": "settings.autoIllustrateMode"
+          },
+          "default": "smart",
+          "options": [
+            {
+              "value": "smart",
+              "label": {
+                "$t": "settings.autoIllustrateMode.smart"
+              }
+            },
+            {
+              "value": "always",
+              "label": {
+                "$t": "settings.autoIllustrateMode.always"
+              }
+            }
+          ],
+          "when": "config.autoIllustrate && config.promptSource == 'planner'"
+        },
+        {
+          "type": "info",
+          "icon": "info",
+          "text": {
+            "$t": "settings.autoInstruction.desc"
+          },
+          "when": "config.autoIllustrate && config.promptSource == 'planner'"
+        },
+        {
+          "key": "autoInstruction",
+          "type": "textarea",
+          "label": {
+            "$t": "settings.autoInstruction"
+          },
+          "placeholder": "",
+          "default": "",
+          "when": "config.autoIllustrate && config.promptSource == 'planner'"
+        },
+        {
+          "key": "autoIllustrateStyle",
+          "type": "text",
+          "label": {
+            "$t": "settings.autoIllustrateStyle"
+          },
+          "description": {
+            "$t": "settings.autoIllustrateStyle.desc"
+          },
+          "default": "",
+          "when": "config.autoIllustrate && config.promptSource == 'planner'",
+          "placeholder": ""
+        },
+        {
+          "key": "plannerMode",
+          "type": "select",
+          "label": {
+            "$t": "settings.plannerMode"
+          },
+          "description": {
+            "$t": "settings.plannerMode.desc"
+          },
+          "default": "tavo",
+          "options": [
+            {
+              "value": "tavo",
+              "label": {
+                "$t": "settings.plannerMode.tavo"
+              }
+            },
+            {
+              "value": "custom",
+              "label": {
+                "$t": "settings.plannerMode.custom"
+              }
+            }
+          ],
+          "when": "config.autoIllustrate && config.promptSource == 'planner'"
+        },
+        {
+          "key": "plannerUrl",
+          "type": "text",
+          "label": {
+            "$t": "settings.plannerUrl"
+          },
+          "description": {
+            "$t": "settings.plannerUrl.desc"
+          },
+          "default": "",
+          "when": "config.autoIllustrate && config.promptSource == 'planner' && config.plannerMode == 'custom'",
+          "placeholder": "https://api.openai.com/v1"
+        },
+        {
+          "key": "plannerKey",
+          "type": "text",
+          "label": {
+            "$t": "settings.plannerKey"
+          },
+          "default": "",
+          "when": "config.autoIllustrate && config.promptSource == 'planner' && config.plannerMode == 'custom'",
+          "placeholder": "sk-..."
+        },
+        {
+          "key": "plannerModel",
+          "type": "text",
+          "label": {
+            "$t": "settings.plannerModel"
+          },
+          "description": {
+            "$t": "settings.plannerModel.desc"
+          },
+          "default": "gpt-4o-mini",
+          "when": "config.autoIllustrate && config.promptSource == 'planner' && config.plannerMode == 'custom'",
+          "placeholder": "gpt-4o-mini"
+        },
+        {
+          "key": "plannerTimeout",
+          "type": "text",
+          "label": {
+            "$t": "settings.plannerTimeout"
+          },
+          "default": "120",
+          "when": "config.autoIllustrate && config.promptSource == 'planner' && config.plannerMode == 'custom'",
+          "placeholder": ""
+        },
+        {
+          "type": "break"
+        },
+        {
+          "type": "header",
+          "label": {
+            "$t": "settings.worldbook"
+          },
+          "when": "config.promptSource == 'worldbook'"
+        },
+        {
+          "key": "worldbookName",
+          "type": "text",
+          "label": {
+            "$t": "settings.worldbookName"
+          },
+          "description": {
+            "$t": "settings.worldbookName.desc"
+          },
+          "default": "智绘姬-生图规则",
+          "when": "config.promptSource == 'worldbook'",
+          "placeholder": ""
+        },
+        {
+          "type": "info",
+          "icon": "info",
+          "text": {
+            "$t": "settings.worldbookContent.desc"
+          },
+          "when": "config.promptSource == 'worldbook'"
+        },
+        {
+          "key": "worldbookContent",
+          "type": "textarea",
+          "label": {
+            "$t": "settings.worldbookContent"
+          },
+          "placeholder": "",
+          "minLines": 4,
+          "maxLines": 14,
+          "default": "",
+          "when": "config.promptSource == 'worldbook'"
+        },
+        {
+          "key": "worldbookDepth",
+          "type": "text",
+          "label": {
+            "$t": "settings.worldbookDepth"
+          },
+          "description": {
+            "$t": "settings.worldbookDepth.desc"
+          },
+          "default": "1",
+          "when": "config.promptSource == 'worldbook'",
+          "placeholder": ""
+        },
+        {
+          "key": "worldbookAutoLink",
+          "type": "switch",
+          "label": {
+            "$t": "settings.worldbookAutoLink"
+          },
+          "description": {
+            "$t": "settings.worldbookAutoLink.desc"
+          },
+          "default": true,
+          "when": "config.promptSource == 'worldbook'"
+        },
+        {
+          "type": "break"
+        },
+        {
+          "type": "header",
+          "label": {
+            "$t": "settings.prompt"
+          }
+        },
+        {
+          "key": "positivePrefix",
+          "type": "textarea",
+          "label": {
+            "$t": "settings.positivePrefix"
+          },
+          "placeholder": "",
+          "default": ""
+        },
+        {
+          "key": "positiveSuffix",
+          "type": "textarea",
+          "label": {
+            "$t": "settings.positiveSuffix"
+          },
+          "placeholder": "",
+          "default": ""
+        },
+        {
+          "key": "negativePrompt",
+          "type": "textarea",
+          "label": {
+            "$t": "settings.negativePrompt"
+          },
+          "placeholder": "",
+          "default": ""
+        },
+        {
+          "key": "promptTranslate",
+          "type": "select",
+          "label": {
+            "$t": "settings.promptTranslate"
+          },
+          "description": {
+            "$t": "settings.promptTranslate.desc"
+          },
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": {
+                "$t": "settings.promptTranslate.auto"
+              }
+            },
+            {
+              "value": "always",
+              "label": {
+                "$t": "settings.promptTranslate.always"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "$t": "settings.promptTranslate.off"
+              }
+            }
+          ]
+        },
+        {
+          "type": "break"
+        },
+        {
+          "type": "header",
+          "label": {
+            "$t": "settings.backend"
+          }
+        },
+        {
+          "key": "mode",
+          "type": "select",
+          "label": {
+            "$t": "settings.mode"
+          },
+          "default": "tavo",
+          "options": [
+            {
+              "value": "tavo",
+              "label": {
+                "$t": "settings.mode.tavo"
+              }
+            },
+            {
+              "value": "sd",
+              "label": {
+                "$t": "settings.mode.sd"
+              }
+            },
+            {
+              "value": "novelai",
+              "label": {
+                "$t": "settings.mode.novelai"
+              }
+            },
+            {
+              "value": "comfyui",
+              "label": {
+                "$t": "settings.mode.comfyui"
+              }
+            },
+            {
+              "value": "banana",
+              "label": {
+                "$t": "settings.mode.banana"
+              }
+            }
+          ]
+        },
+        {
+          "key": "width",
+          "type": "text",
+          "label": {
+            "$t": "settings.width"
+          },
+          "default": "832",
+          "placeholder": ""
+        },
+        {
+          "key": "height",
+          "type": "text",
+          "label": {
+            "$t": "settings.height"
+          },
+          "default": "1216",
+          "placeholder": ""
+        },
+        {
+          "key": "steps",
+          "type": "text",
+          "label": {
+            "$t": "settings.steps"
+          },
+          "default": "28",
+          "placeholder": ""
+        },
+        {
+          "key": "cfgScale",
+          "type": "text",
+          "label": {
+            "$t": "settings.cfgScale"
+          },
+          "default": "5",
+          "placeholder": ""
+        },
+        {
+          "key": "seed",
+          "type": "text",
+          "label": {
+            "$t": "settings.seed"
+          },
+          "default": "-1",
+          "placeholder": ""
+        },
+        {
+          "key": "timeout",
+          "type": "text",
+          "label": {
+            "$t": "settings.timeout"
+          },
+          "default": "300",
+          "placeholder": ""
+        },
+        {
+          "type": "header",
+          "label": {
+            "$t": "settings.sd"
+          },
+          "when": "config.mode == 'sd'"
+        },
+        {
+          "key": "sdUrl",
+          "type": "text",
+          "label": {
+            "$t": "settings.sdUrl"
+          },
+          "default": "http://127.0.0.1:7860",
+          "when": "config.mode == 'sd'",
+          "placeholder": "http://127.0.0.1:7860"
+        },
+        {
+          "key": "sdAuth",
+          "type": "text",
+          "label": {
+            "$t": "settings.sdAuth"
+          },
+          "default": "",
+          "when": "config.mode == 'sd'",
+          "placeholder": "user:pass"
+        },
+        {
+          "key": "sdModel",
+          "type": "text",
+          "label": {
+            "$t": "settings.sdModel"
+          },
+          "default": "",
+          "when": "config.mode == 'sd'",
+          "placeholder": "checkpoint"
+        },
+        {
+          "key": "sdSampler",
+          "type": "text",
+          "label": {
+            "$t": "settings.sdSampler"
+          },
+          "default": "Euler a",
+          "when": "config.mode == 'sd'",
+          "placeholder": ""
+        },
+        {
+          "key": "sdScheduler",
+          "type": "text",
+          "label": {
+            "$t": "settings.sdScheduler"
+          },
+          "default": "Karras",
+          "when": "config.mode == 'sd'",
+          "placeholder": ""
+        },
+        {
+          "key": "sdVae",
+          "type": "text",
+          "label": {
+            "$t": "settings.sdVae"
+          },
+          "default": "",
+          "when": "config.mode == 'sd'",
+          "placeholder": "vae"
+        },
+        {
+          "type": "info",
+          "icon": "info",
+          "text": {
+            "$t": "settings.extra.desc"
+          },
+          "when": "config.mode == 'sd'"
+        },
+        {
+          "key": "sdExtra",
+          "type": "textarea",
+          "label": {
+            "$t": "settings.sdExtra"
+          },
+          "placeholder": {
+            "$t": "settings.sdExtra.ph"
+          },
+          "minLines": 3,
+          "maxLines": 8,
+          "default": "",
+          "when": "config.mode == 'sd'"
+        },
+        {
+          "type": "header",
+          "label": {
+            "$t": "settings.novelai"
+          },
+          "when": "config.mode == 'novelai'"
+        },
+        {
+          "key": "novelaiUrl",
+          "type": "text",
+          "label": {
+            "$t": "settings.novelaiUrl"
+          },
+          "default": "https://image.novelai.net",
+          "when": "config.mode == 'novelai'",
+          "placeholder": "https://image.novelai.net"
+        },
+        {
+          "key": "novelaiKey",
+          "type": "text",
+          "label": {
+            "$t": "settings.novelaiKey"
+          },
+          "default": "",
+          "when": "config.mode == 'novelai'",
+          "placeholder": "pst-..."
+        },
+        {
+          "key": "novelaiPath",
+          "type": "text",
+          "label": {
+            "$t": "settings.novelaiPath"
+          },
+          "description": {
+            "$t": "settings.novelaiPath.desc"
+          },
+          "default": "/ai/generate-image",
+          "when": "config.mode == 'novelai'",
+          "placeholder": ""
+        },
+        {
+          "key": "novelaiModel",
+          "type": "text",
+          "label": {
+            "$t": "settings.novelaiModel"
+          },
+          "default": "nai-diffusion-4-5-full",
+          "when": "config.mode == 'novelai'",
+          "placeholder": "nai-diffusion-4-5-full"
+        },
+        {
+          "key": "novelaiSampler",
+          "type": "text",
+          "label": {
+            "$t": "settings.novelaiSampler"
+          },
+          "default": "k_euler_ancestral",
+          "when": "config.mode == 'novelai'",
+          "placeholder": ""
+        },
+        {
+          "type": "info",
+          "icon": "info",
+          "text": {
+            "$t": "settings.extra.desc"
+          },
+          "when": "config.mode == 'novelai'"
+        },
+        {
+          "key": "novelaiExtra",
+          "type": "textarea",
+          "label": {
+            "$t": "settings.novelaiExtra"
+          },
+          "placeholder": {
+            "$t": "settings.novelaiExtra.ph"
+          },
+          "minLines": 3,
+          "maxLines": 8,
+          "default": "",
+          "when": "config.mode == 'novelai'"
+        },
+        {
+          "type": "header",
+          "label": {
+            "$t": "settings.comfyui"
+          },
+          "when": "config.mode == 'comfyui'"
+        },
+        {
+          "key": "comfyuiUrl",
+          "type": "text",
+          "label": {
+            "$t": "settings.comfyuiUrl"
+          },
+          "default": "http://127.0.0.1:8188",
+          "when": "config.mode == 'comfyui'",
+          "placeholder": "http://127.0.0.1:8188"
+        },
+        {
+          "type": "info",
+          "icon": "info",
+          "text": {
+            "$t": "settings.comfyuiWorkflow.desc"
+          },
+          "when": "config.mode == 'comfyui'"
+        },
+        {
+          "key": "comfyuiWorkflow",
+          "type": "textarea",
+          "label": {
+            "$t": "settings.comfyuiWorkflow"
+          },
+          "placeholder": "",
+          "minLines": 4,
+          "maxLines": 12,
+          "default": "",
+          "when": "config.mode == 'comfyui'"
+        },
+        {
+          "key": "comfyuiTimeout",
+          "type": "text",
+          "label": {
+            "$t": "settings.comfyuiTimeout"
+          },
+          "default": "300",
+          "when": "config.mode == 'comfyui'",
+          "placeholder": ""
+        },
+        {
+          "type": "header",
+          "label": {
+            "$t": "settings.banana"
+          },
+          "when": "config.mode == 'banana'"
+        },
+        {
+          "key": "bananaUrl",
+          "type": "text",
+          "label": {
+            "$t": "settings.bananaUrl"
+          },
+          "default": "",
+          "when": "config.mode == 'banana'",
+          "placeholder": "https://api.openai.com/v1"
+        },
+        {
+          "key": "bananaKey",
+          "type": "text",
+          "label": {
+            "$t": "settings.bananaKey"
+          },
+          "default": "",
+          "when": "config.mode == 'banana'",
+          "placeholder": "sk-..."
+        },
+        {
+          "key": "bananaModel",
+          "type": "text",
+          "label": {
+            "$t": "settings.bananaModel"
+          },
+          "default": "gpt-image-1",
+          "when": "config.mode == 'banana'",
+          "placeholder": "gpt-image-1"
+        },
+        {
+          "key": "bananaFormat",
+          "type": "select",
+          "label": {
+            "$t": "settings.bananaFormat"
+          },
+          "default": "openai",
+          "options": [
+            {
+              "value": "openai",
+              "label": {
+                "$t": "settings.bananaFormat.openai"
+              }
+            },
+            {
+              "value": "chat",
+              "label": {
+                "$t": "settings.bananaFormat.chat"
+              }
+            }
+          ],
+          "when": "config.mode == 'banana'"
+        },
+        {
+          "key": "bananaSize",
+          "type": "text",
+          "label": {
+            "$t": "settings.bananaSize"
+          },
+          "default": "",
+          "when": "config.mode == 'banana'",
+          "placeholder": "1024x1024"
+        },
+        {
+          "key": "bananaResponseFormat",
+          "type": "select",
+          "label": {
+            "$t": "settings.bananaResponseFormat"
+          },
+          "default": "b64_json",
+          "options": [
+            "b64_json",
+            "url"
+          ],
+          "when": "config.mode == 'banana'"
+        },
+        {
+          "type": "info",
+          "icon": "info",
+          "text": {
+            "$t": "settings.extra.desc"
+          },
+          "when": "config.mode == 'banana'"
+        },
+        {
+          "key": "bananaExtra",
+          "type": "textarea",
+          "label": {
+            "$t": "settings.bananaExtra"
+          },
+          "placeholder": {
+            "$t": "settings.bananaExtra.ph"
+          },
+          "minLines": 3,
+          "maxLines": 8,
+          "default": "",
+          "when": "config.mode == 'banana'"
+        },
+        {
+          "type": "break"
+        },
+        {
+          "type": "header",
+          "label": {
+            "$t": "settings.advanced"
+          }
+        },
+        {
+          "key": "replaceRules",
+          "type": "list",
+          "label": {
+            "$t": "settings.replaceRules"
+          },
+          "description": {
+            "$t": "settings.replaceRules.desc"
+          },
+          "sortable": false,
+          "items": {
+            "type": "object",
+            "titleKey": "from",
+            "fields": [
+              {
+                "key": "from",
+                "type": "text",
+                "label": {
+                  "$t": "settings.replaceRules.from"
+                },
+                "required": true
+              },
+              {
+                "key": "to",
+                "type": "text",
+                "label": {
+                  "$t": "settings.replaceRules.to"
+                }
+              },
+              {
+                "key": "regex",
+                "type": "text",
+                "label": {
+                  "$t": "settings.replaceRules.regex"
+                }
+              }
+            ]
+          },
+          "default": []
+        }
+      ]
+    }
+  }
+}

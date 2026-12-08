@@ -1,0 +1,733 @@
+/* st-chatu8 Tavo chat panel — text-first, mobile friendly, conservative fallbacks. */
+#chatu8-tavo-root {
+  --chatu8-bg: var(--tavo-surface, #17181c);
+  --chatu8-fg: var(--tavo-text, #f2f3f5);
+  --chatu8-muted: var(--tavo-text-secondary, #a8adb8);
+  --chatu8-line: var(--tavo-border, rgba(255, 255, 255, 0.14));
+  --chatu8-accent: var(--tavo-accent, #7c9cff);
+  --chatu8-danger: #e5697a;
+  --chatu8-radius: 12px;
+  color-scheme: light dark;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#chatu8-tavo-root *,
+#chatu8-tavo-root *::before,
+#chatu8-tavo-root *::after {
+  box-sizing: border-box;
+}
+
+#chatu8-tavo-root .chatu8-tavo-launcher {
+  position: fixed;
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--tavo-inset-bottom-input, 92px) + 12px + env(safe-area-inset-bottom, 0px));
+  z-index: 9000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0;
+  border: 1px solid var(--chatu8-line);
+  border-radius: 50%;
+  background: var(--chatu8-bg);
+  color: var(--chatu8-accent);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#chatu8-tavo-root .chatu8-tavo-launcher-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+#chatu8-tavo-root .chatu8-tavo-launcher:hover {
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.36);
+}
+
+#chatu8-tavo-root .chatu8-tavo-launcher:focus-visible {
+  outline: 2px solid var(--chatu8-accent);
+  outline-offset: 2px;
+}
+
+#chatu8-tavo-root .chatu8-tavo-launcher:active {
+  cursor: grabbing;
+  transform: scale(0.94);
+}
+
+#chatu8-tavo-root .chatu8-tavo-launcher.is-dragged {
+  right: auto;
+  bottom: auto;
+  cursor: grabbing;
+}
+
+#chatu8-tavo-root .chatu8-tavo-launcher:active {
+  cursor: grabbing;
+}
+
+#chatu8-tavo-panel {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--tavo-inset-bottom-input, 92px) + 10px + env(safe-area-inset-bottom, 0px));
+  z-index: 9001;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, calc(100vw - 16px));
+  max-width: calc(100vw - 8px);
+  max-height: min(660px, calc(100vh - var(--tavo-inset-bottom-input, 92px) - 24px));
+  max-height: min(660px, calc(100dvh - var(--tavo-inset-bottom-input, 92px) - 24px));
+  overflow: hidden;
+  border: 1px solid var(--chatu8-line);
+  border-radius: var(--chatu8-radius);
+  background: var(--chatu8-bg);
+  color: var(--chatu8-fg);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
+  font-size: 14px;
+}
+
+#chatu8-tavo-panel[hidden] {
+  display: none !important;
+}
+
+#chatu8-tavo-root.chatu8-tavo-open .chatu8-tavo-launcher {
+  display: none;
+}
+
+.chatu8-tavo-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 8px;
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  border-bottom: 1px solid var(--chatu8-line);
+}
+
+.chatu8-tavo-heading {
+  min-width: 0;
+}
+
+.chatu8-tavo-heading h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.chatu8-tavo-heading p {
+  margin: 2px 0 0;
+  color: var(--chatu8-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+#chatu8-tavo-root button {
+  font: inherit;
+  color: inherit;
+  background: rgba(127, 127, 127, 0.12);
+  border: 1px solid var(--chatu8-line);
+  border-radius: 8px;
+  padding: 7px 11px;
+  min-height: 34px;
+  cursor: pointer;
+}
+
+#chatu8-tavo-root button:hover:not(:disabled) {
+  background: rgba(127, 127, 127, 0.2);
+}
+
+#chatu8-tavo-root button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#chatu8-tavo-root button:focus-visible,
+#chatu8-tavo-root textarea:focus-visible,
+#chatu8-tavo-root input:focus-visible,
+#chatu8-tavo-root summary:focus-visible {
+  outline: 2px solid var(--chatu8-accent);
+  outline-offset: 1px;
+}
+
+.chatu8-tavo-close {
+  flex: 0 0 auto;
+}
+
+.chatu8-tavo-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--chatu8-line);
+}
+
+.chatu8-tavo-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.chatu8-tavo-tabs button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  min-height: 32px;
+  padding: 5px 12px;
+  color: var(--chatu8-muted);
+}
+
+.chatu8-tavo-tabs button[aria-selected="true"] {
+  color: var(--chatu8-fg);
+  background: rgba(127, 127, 127, 0.18);
+  border-color: var(--chatu8-line);
+}
+
+.chatu8-tavo-notice {
+  min-height: 20px;
+  padding: 6px 14px;
+  color: var(--chatu8-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.chatu8-tavo-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 14px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+.chatu8-tavo-body section[hidden] {
+  display: none !important;
+}
+
+.chatu8-tavo-body label,
+.chatu8-tavo-body h3,
+.chatu8-tavo-body p {
+  display: block;
+  margin: 10px 0 4px;
+  overflow-wrap: anywhere;
+}
+
+.chatu8-tavo-body h3 {
+  margin-top: 16px;
+  font-size: 13px;
+  text-transform: none;
+  color: var(--chatu8-muted);
+}
+
+.chatu8-tavo-body p {
+  margin: 4px 0 8px;
+}
+
+.chatu8-tavo-body p.chatu8-tavo-hint,
+.chatu8-tavo-body .chatu8-tavo-hint {
+  color: var(--chatu8-muted);
+  font-size: 12px;
+}
+
+#chatu8-tavo-root textarea,
+#chatu8-tavo-root input[type="text"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--chatu8-line);
+  border-radius: 8px;
+  background: rgba(127, 127, 127, 0.08);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+#chatu8-tavo-root textarea {
+  min-height: 44px;
+}
+
+.chatu8-tavo-context summary {
+  margin-top: 12px;
+  cursor: pointer;
+  color: var(--chatu8-muted);
+  font-size: 13px;
+}
+
+.chatu8-tavo-context[open] summary {
+  margin-bottom: 4px;
+}
+
+.chatu8-tavo-reference {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.chatu8-tavo-reference-name {
+  flex: 1 1 120px;
+  min-width: 0;
+  color: var(--chatu8-muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chatu8-tavo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.chatu8-tavo-actions button {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+#chatu8-tavo-root .chatu8-tavo-primary {
+  background: var(--chatu8-accent);
+  border-color: var(--chatu8-accent);
+  color: #0b0d12;
+  font-weight: 600;
+}
+
+#chatu8-tavo-root .chatu8-tavo-primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+  background: var(--chatu8-accent);
+}
+
+.chatu8-tavo-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chatu8-tavo-pane-head h3 {
+  margin-bottom: 0;
+}
+
+.chatu8-tavo-pane-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.chatu8-tavo-stats {
+  color: var(--chatu8-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.chatu8-tavo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.chatu8-tavo-card {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--chatu8-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(127, 127, 127, 0.06);
+}
+
+.chatu8-tavo-thumb {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+
+.chatu8-tavo-thumb img,
+.chatu8-tavo-thumb video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.chatu8-tavo-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.66);
+  color: #fff;
+  font-size: 10px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.chatu8-tavo-card figcaption {
+  padding: 4px 6px;
+  color: var(--chatu8-muted);
+  font-size: 11px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.chatu8-tavo-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 6px 6px;
+}
+
+.chatu8-tavo-card-actions button {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+.chatu8-tavo-card-actions .chatu8-tavo-danger {
+  color: var(--chatu8-danger);
+}
+
+.chatu8-tavo-preset {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--chatu8-line);
+}
+
+.chatu8-tavo-preset-info {
+  min-width: 0;
+}
+
+.chatu8-tavo-preset-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.chatu8-tavo-preset-detail {
+  color: var(--chatu8-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.chatu8-tavo-preset-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+.chatu8-tavo-preset-actions button {
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.chatu8-tavo-config {
+  display: grid;
+  grid-template-columns: minmax(84px, max-content) 1fr;
+  gap: 4px 10px;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.chatu8-tavo-config dt {
+  color: var(--chatu8-muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chatu8-tavo-config dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chatu8-tavo-body code {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(127, 127, 127, 0.16);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.chatu8-tavo-empty {
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px dashed var(--chatu8-line);
+  border-radius: 10px;
+  color: var(--chatu8-muted);
+  text-align: center;
+  font-size: 13px;
+}
+
+/* Reference images (Vibe Transfer) */
+
+.chatu8-tavo-refs-controls {
+  margin: 10px 0 4px;
+}
+
+.chatu8-tavo-range-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+}
+
+.chatu8-tavo-range-row label {
+  display: block;
+  flex: 0 0 72px;
+  margin: 0;
+  color: var(--chatu8-muted);
+  font-size: 12px;
+}
+
+#chatu8-tavo-root input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--chatu8-accent);
+}
+
+.chatu8-tavo-range-row output {
+  flex: 0 0 40px;
+  text-align: right;
+  color: var(--chatu8-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chatu8-tavo-ref-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+}
+
+.chatu8-tavo-ref-body .chatu8-tavo-ref-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--chatu8-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.chatu8-tavo-ref-toggle input[type="checkbox"] {
+  margin: 0;
+  accent-color: var(--chatu8-accent);
+}
+
+.chatu8-tavo-ref-name {
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chatu8-tavo-ref-body button {
+  min-height: 28px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+.chatu8-tavo-preset-params {
+  color: var(--chatu8-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.chatu8-tavo-preset-actions .chatu8-tavo-danger,
+.chatu8-tavo-pane-tools .chatu8-tavo-danger {
+  color: var(--chatu8-danger);
+}
+
+@media (max-width: 560px) {
+  #chatu8-tavo-panel {
+    left: 8px;
+    right: 8px;
+    transform: none;
+    width: auto;
+    max-height: min(82vh, calc(100dvh - var(--tavo-inset-bottom-input, 92px) - 16px));
+  }
+
+  .chatu8-tavo-actions button {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #chatu8-tavo-panel {
+    transition: opacity 120ms ease-out;
+  }
+}
+
+.chatu8-tavo-ref-kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: 0.9;
+}
+.chatu8-tavo-ref-kind select {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  background: rgba(127, 127, 127, 0.12);
+  color: inherit;
+}
+
+.chatu8-tavo-select {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.chatu8-tavo-card {
+  border: 1px solid var(--chatu8-line);
+  border-radius: 14px;
+  padding: 12px;
+  margin: 10px 0;
+  background: rgba(127, 127, 127, 0.045);
+}
+
+.chatu8-tavo-card > h3,
+.chatu8-tavo-card > summary {
+  margin-top: 0;
+}
+
+.chatu8-tavo-card > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--chatu8-fg);
+}
+
+.chatu8-tavo-card .chatu8-tavo-actions {
+  margin-top: 10px;
+}
+
+.chatu8-tavo-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.chatu8-tavo-check input {
+  width: auto;
+  margin: 0;
+}
+
+.chatu8-tavo-artist-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  padding: 8px;
+  margin: 8px 0;
+  border: 1px solid var(--chatu8-line);
+  border-radius: 10px;
+}
+
+.chatu8-tavo-artist-row input[data-role="artist-name"] {
+  grid-column: 1;
+}
+
+.chatu8-tavo-artist-row input[data-role="artist-tags"] {
+  grid-column: 1 / -1;
+}
+
+.chatu8-tavo-artist-row button {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 36px;
+  padding: 4px 8px;
+}
+
+.chatu8-tavo-worldbook-status {
+  margin: 6px 0 2px;
+  font-weight: 600;
+}
+
+.chatu8-tavo-worldbooks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  max-height: 46vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chatu8-tavo-worldbook-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--chatu8-line);
+  border-radius: 10px;
+}
+
+.chatu8-tavo-worldbook-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chatu8-tavo-worldbook-count {
+  font-size: 12px;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+.chatu8-tavo-worldbook-row button {
+  padding: 4px 10px;
+  min-width: 0;
+}
