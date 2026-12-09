@@ -43,7 +43,7 @@
           at = b + end.length;
           if (fences.some(([x, y]) => a >= x && a < y)) continue;
           const prompt = text.slice(a + start.length, b).trim();
-          if (!prompt || prompt.length > 4e3) continue;
+          if (!hasPrompt(prompt) || prompt.length > 4e3) continue;
           if (/(?:https?:\/\/)|(?:data:image)/i.test(prompt)) continue;
           result.push({ start: a, end: at, prompt, raw: text.slice(a, at) });
         }
@@ -88,8 +88,16 @@
         }
         return out.join(", ");
       }
+      function hasPrompt(prompt) {
+        return typeof prompt === "string" && Boolean(prompt.replace(/[\s\p{Cf}\p{Cc}\u034f\uFE00-\uFE0F\u2800]/gu, "").replace(/["'“”‘’`*_#,，;；()[\]{}<>]/g, ""));
+      }
+      function requirePrompt(prompt) {
+        if (!hasPrompt(prompt)) throw error("EMPTY_PROMPT");
+        return prompt.trim();
+      }
       function buildPrompt(cfg, prompt, opts = {}) {
-        const replaced = applyReplacements(prompt, opts.replaceRules || cfg.replaceRules);
+        requirePrompt(prompt);
+        const replaced = requirePrompt(applyReplacements(prompt, opts.replaceRules || cfg.replaceRules));
         const artist = artistTags(cfg);
         const existing = (String(cfg.positivePrefix || "") + ", " + String(replaced || "")).toLowerCase();
         const artistPart = artist && !existing.includes(artist.toLowerCase()) ? artist : "";
@@ -145,6 +153,8 @@
         extractMarkers,
         normalizeRules,
         applyReplacements,
+        hasPrompt,
+        requirePrompt,
         buildPrompt,
         artistTags,
         stableHash,
@@ -2660,6 +2670,7 @@
       "use strict";
       var { unzipSync } = require_browser();
       var http = require_http();
+      var { requirePrompt, hasPrompt } = require_core();
       var {
         error,
         joinUrl,
@@ -2689,6 +2700,7 @@
         return { width, height };
       }
       function common(cfg, prompt, opts = {}) {
+        requirePrompt(prompt);
         const { width, height } = dimensions(cfg);
         const pieces = [value(cfg, "positivePrefix", ""), prompt, value(cfg, "positiveSuffix", "")].map((item) => String(item || "").trim()).filter(Boolean);
         return {
@@ -2733,7 +2745,9 @@
         }
         payload.send_images = true;
         payload.save_images = false;
-        return Object.assign(payload, parseExtra(cfg.sdExtra));
+        Object.assign(payload, parseExtra(cfg.sdExtra));
+        requirePrompt(payload.prompt);
+        return payload;
       }
       async function sd(cfg, prompt, opts) {
         const v = common(cfg, prompt, opts);
@@ -2790,7 +2804,11 @@
             legacy_uc: false
           };
         }
-        return Object.assign(params, parseExtra(cfg.novelaiExtra));
+        Object.assign(params, parseExtra(cfg.novelaiExtra));
+        if (Object.prototype.hasOwnProperty.call(params, "v4_prompt")) {
+          requirePrompt(params.v4_prompt && params.v4_prompt.caption && params.v4_prompt.caption.base_caption);
+        }
+        return params;
       }
       function firstImageFromZip(bytes) {
         const files = unzipSync(bytes);
@@ -3020,13 +3038,17 @@
         const extra = parseExtra(cfg.bananaExtra);
         if (format === "chat") {
           const url2 = apiUrl(base, "/chat/completions");
+          const body2 = Object.assign({ model, messages: [{ role: "user", content: v.prompt }] }, extra);
+          const hasUserPrompt = Array.isArray(body2.messages) && body2.messages.some((message) => {
+            if (!message || message.role !== "user") return false;
+            if (typeof message.content === "string") return hasPrompt(message.content);
+            return Array.isArray(message.content) && message.content.some((part) => part && part.type === "text" && hasPrompt(part.text));
+          });
+          if (!hasUserPrompt) throw error("EMPTY_PROMPT");
           const response2 = await request(url2, {
             method: "POST",
             headers: Object.assign({ "Content-Type": "application/json" }, headers),
-            body: JSON.stringify(Object.assign({
-              model,
-              messages: [{ role: "user", content: v.prompt }]
-            }, extra))
+            body: JSON.stringify(body2)
           }, { signal: opts.signal, timeout: v.timeout, fetchImpl: opts.fetchImpl });
           await ensureOk(response2);
           const data = await readJSON(response2);
@@ -3062,16 +3084,18 @@
           });
         }
         const url = apiUrl(base, value(cfg, "bananaGenerationsEndpoint", "/images/generations"));
+        const body = Object.assign({
+          model,
+          prompt: v.prompt,
+          n: 1,
+          size,
+          response_format: value(cfg, "bananaResponseFormat", "b64_json") === "url" ? "url" : "b64_json"
+        }, extra);
+        requirePrompt(body.prompt);
         const response = await request(url, {
           method: "POST",
           headers: Object.assign({ "Content-Type": "application/json" }, headers),
-          body: JSON.stringify(Object.assign({
-            model,
-            prompt: v.prompt,
-            n: 1,
-            size,
-            response_format: value(cfg, "bananaResponseFormat", "b64_json") === "url" ? "url" : "b64_json"
-          }, extra))
+          body: JSON.stringify(body)
         }, { signal: opts.signal, timeout: v.timeout, fetchImpl: opts.fetchImpl });
         await ensureOk(response);
         return parseOpenAIImage(await readJSON(response), model, {
@@ -3106,7 +3130,7 @@
         throw error("UNSUPPORTED_MODE");
       }
       async function generate(cfg, prompt, opts = {}) {
-        if (typeof prompt !== "string" || !prompt.trim()) throw error("EMPTY_PROMPT");
+        requirePrompt(prompt);
         switch (cfg.mode) {
           case "sd":
             return sd(cfg, prompt.trim(), opts);
@@ -3259,6 +3283,9 @@
       }
       function config() {
         return tavo.plugin.config.all();
+      }
+      function strictMarkers(cfg) {
+        return cfg.strictMarkerOnly !== false && cfg.strictMarkerOnly !== "false";
       }
       function promptSourceOf(cfg) {
         const value = String(cfg && cfg.promptSource || "planner");
@@ -3641,6 +3668,7 @@
         }
       }
       async function generateImage(prompt, options = {}) {
+        prompt = core.requirePrompt(prompt);
         const cfg = await effectiveConfig();
         const source = await translatePrompt(prompt, cfg);
         const artist = await artistSettings(cfg);
@@ -3754,15 +3782,22 @@
       }
       async function illustrateMessage(message, options = {}) {
         const cfg = await effectiveConfig();
+        const current = await tavo.message.get(message.id);
+        if (!current || current.role !== "assistant" || current.hidden) return { count: 0 };
+        message = Object.assign({}, current);
         const markers = core.extractMarkers(message.content, cfg);
         if (!markers.length) return { count: 0 };
         const id = await chatId();
         const epoch = chatEpoch;
         const done = await tavo.variable.get(K.done) || {};
+        const messageKey = String(id) + ":" + String(message.id) + ":";
+        const limit = Math.max(1, Math.min(5, Number(cfg.maxImages) || 2));
+        let generated = Object.keys(done).filter((key) => key.startsWith(messageKey)).length;
         let count = 0;
         let offset = 0;
         for (const marker of markers) {
           if (epoch !== chatEpoch) break;
+          if (generated >= limit) break;
           const key = core.markerKey(id, message.id, marker.prompt);
           if (done[key] || inflight.has(key)) continue;
           inflight.add(key);
@@ -3793,6 +3828,7 @@
               }
             }
             done[key] = result.path;
+            generated += 1;
             await tavo.variable.set(K.done, pruneMap(done));
             await addGallery({
               id: "img-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
@@ -3911,7 +3947,7 @@
         const id = await chatId();
         const epoch = chatEpoch;
         const effective = await effectiveConfig();
-        if (!effective.autoGenerate || !effective.autoIllustrate) return { skipped: true };
+        if (strictMarkers(effective) || !effective.autoGenerate || !effective.autoIllustrate) return { skipped: true };
         const key = id + ":" + message.id;
         const done = await tavo.variable.get(K.auto) || {};
         if (done[key] || inflight.has("auto:" + key)) return { skipped: true };
@@ -3921,6 +3957,7 @@
         try {
           const plan = await planAutoPrompt(effective);
           if (epoch !== chatEpoch) return { skipped: true };
+          if (strictMarkers(config())) return { skipped: true, reason: "strict-markers" };
           if (!plan.prompt) {
             const reason = plan.refusal ? "refusal" : plan.noImage ? "no_image" : "empty";
             done[key] = { status: "skip", reason, at: (/* @__PURE__ */ new Date()).toISOString() };
@@ -3979,8 +4016,7 @@
         const cfg = await effectiveConfig();
         switch (action) {
           case "generate": {
-            const prompt = String(payload.prompt || "").trim();
-            if (!prompt) throw Object.assign(new Error("EMPTY_PROMPT"), { code: "EMPTY_PROMPT" });
+            const prompt = core.requirePrompt(payload.prompt);
             status(true, "generating");
             const chatAtStart = await chatId();
             const epoch = chatEpoch;
@@ -4445,7 +4481,10 @@
         }
         if (markers.length) {
           mark("marker");
-          if (cfg.autoGenerate) enqueue(() => illustrateMessage(message));
+          if (cfg.autoGenerate) {
+            const epoch = chatEpoch;
+            enqueue(() => epoch === chatEpoch && config().enabled && config().autoGenerate ? illustrateMessage(message) : void 0);
+          }
           return "marker";
         }
         if (core.isRefusal(content)) {
@@ -4455,6 +4494,10 @@
         if (promptSourceOf(cfg) === "worldbook") {
           mark("worldbook-only");
           return "worldbook-only";
+        }
+        if (strictMarkers(cfg)) {
+          mark("strict-markers");
+          return "strict-markers";
         }
         if (!cfg.autoGenerate || !cfg.autoIllustrate) {
           mark("auto-off");

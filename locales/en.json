@@ -14,7 +14,7 @@
   "err.COMFY_REJECTED": "ComfyUI rejected the workflow",
   "err.EMPTY_CONTEXT": "No chat content available to plan from",
   "err.EMPTY_NAME": "Preset name cannot be empty",
-  "err.EMPTY_PROMPT": "Prompt is empty",
+  "err.EMPTY_PROMPT": "Prompt is empty or became empty after processing. No image request was sent.",
   "err.INVALID_EXTRA": "Invalid extra parameters JSON",
   "err.INVALID_JSON": "Invalid JSON",
   "err.INVALID_MARKERS": "Invalid trigger markers",
@@ -119,7 +119,7 @@
   "settings.height": "Height",
   "settings.intro": "Marker trigger: write image###prompt### in a character reply. To try it quickly, set Mode to Tavo built-in and configure a connection under More → Voice & Images → Image API first.",
   "settings.markers": "Trigger markers",
-  "settings.maxImages": "Max images per message",
+  "settings.maxImages": "Maximum images per message (no filler)",
   "settings.mode": "Image backend",
   "settings.mode.banana": "OpenAI-compatible (Banana etc.)",
   "settings.mode.comfyui": "ComfyUI",
@@ -374,5 +374,9 @@
   "err.NO_CHAT": "No chat is open.",
   "err.NO_FETCH": "Network requests are unavailable.",
   "err.WORLDBOOK_MISSING": "The selected world book was not found; pick or create one in the panel.",
-  "releaseNotes.1_2_25": "## 1.2.25\n\n- Fixed: an apology was treated as a refusal, so marker replies were skipped\n- Fixed: quick generate / last-message images were not linked in the gallery and could be deleted during cleanup\n- Fixed: deleting the active preset left its parameters active; import/export settings were asymmetric\n- Fixed: presets changed behavior switches, so the hook and the generator used different configs\n- Fixed: an empty negative prompt overrode the global negative; cancel and chat switching were unreliable\n- Fixed: fenced-code markers blocked auto illustration; test connection reported failures/skips as success\n- Fixed: world-book auto-link ignored the plugin switch and could create the same book concurrently; panel state did not refresh on chat switch\n- Fixed: the float stayed blank after an image error, accepted videos, and reserved height without the top offset\n- Fixed: Tavo mode ignored size/timeout; OpenAI URL downloads had no timeout; the confirmation fallback confirmed destructive actions\n- Fixed: editing an older marker did not regenerate; added the 8 missing error messages\n"
+  "releaseNotes.1_2_25": "## 1.2.25\n\n- Fixed: an apology was treated as a refusal, so marker replies were skipped\n- Fixed: quick generate / last-message images were not linked in the gallery and could be deleted during cleanup\n- Fixed: deleting the active preset left its parameters active; import/export settings were asymmetric\n- Fixed: presets changed behavior switches, so the hook and the generator used different configs\n- Fixed: an empty negative prompt overrode the global negative; cancel and chat switching were unreliable\n- Fixed: fenced-code markers blocked auto illustration; test connection reported failures/skips as success\n- Fixed: world-book auto-link ignored the plugin switch and could create the same book concurrently; panel state did not refresh on chat switch\n- Fixed: the float stayed blank after an image error, accepted videos, and reserved height without the top offset\n- Fixed: Tavo mode ignored size/timeout; OpenAI URL downloads had no timeout; the confirmation fallback confirmed destructive actions\n- Fixed: editing an older marker did not regenerate; added the 8 missing error messages\n",
+  "releaseNotes.1_2_26": "## 1.2.26\n\n- Block empty image prompts before permissive APIs can generate random images\n- Validate original, translated and replacement-processed scene prompts before adding prefixes, suffixes or artist tags\n- Reject whitespace, invisible-only text and empty quote/code/marker wrappers\n- Validate final SD, NovelAI v4 and OpenAI-compatible prompt fields after extra JSON overrides\n",
+  "settings.strictMarkerOnly": "Strict marker trigger (recommended)",
+  "settings.strictMarkerOnly.desc": "Generate automatically only for complete markers containing a nonempty prompt. No marker means no planner and no filler image. Enabled on upgrade; manual generation is unchanged.",
+  "releaseNotes.1_2_27": "## 1.2.27\n\n- Strict marker triggers are enabled by default, preventing an early unmarked reply from starting a planner image before its final marker arrives\n- Enforce the image limit across updates to the same message; one valid marker generates one image, never filler\n- Manual generation remains available; legacy markerless planning requires explicitly disabling strict mode\n"
 }

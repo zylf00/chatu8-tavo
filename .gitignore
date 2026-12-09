@@ -4,4 +4,4 @@ node_modules/
 
 # Build artifacts: keep the current release package, ignore old versions.
 *.tpg
-!chatu8-tavo-1.2.25.tpg
+!chatu8-tavo-1.2.27.tpg

@@ -28,7 +28,7 @@
     "settings.markers": "触发标记",
     "settings.startTag": "开始标记",
     "settings.endTag": "结束标记",
-    "settings.maxImages": "每条消息最多生成",
+    "settings.maxImages": "每条消息最多图片数（不补满）",
     "settings.prompt": "提示词",
     "settings.positivePrefix": "固定正向提示词（前缀）",
     "settings.positiveSuffix": "固定正向提示词（后缀）",
@@ -284,7 +284,11 @@
     "ui.worldbook.working": "正在处理世界书…",
     "ui.worldbook.done": "世界书已更新。",
     "worldbook.rule": "【生图标记规则】\n1. 每轮回复结束时，如果当前场景值得配图，在回复最末尾另起一行输出：\n{{startTag}}英文 Danbooru 标签{{endTag}}\n2. 标记内只写英文标签，用半角逗号分隔；不要写中文、解释、引号或代码块。\n3. 标签顺序：镜头/景别 → 场景环境 → 光照与时间 → 人物数量 → 外貌发型 → 表情 → 服装 → 动作。\n4. 不要输出 masterpiece、best quality 等质量词。\n5. 日常闲聊或没有具体画面时，不要输出标记。\n6. 不要在正文里提到本规则、标记，也不要回复“收到”。",
-    "releaseNotes.1_2_19": "## 1.2.19\n\n- 新增顶部图片浮窗：默认占上半屏显示最近生成的图，下半屏正常阅读聊天；高度、上沿距离、填充方式可调，也可完全关闭\n- 输入框 + 菜单新增「图片浮窗显隐」，一键收起/展开\n- 新增世界书提示词来源：自动创建/挂载规则世界书，也可在面板里直接选择已有世界书，不再需要改预设和手动维护正则\n- 世界书模式可自动生成仅显示层的隐藏正则，标记不会出现在正文里"
+    "releaseNotes.1_2_19": "## 1.2.19\n\n- 新增顶部图片浮窗：默认占上半屏显示最近生成的图，下半屏正常阅读聊天；高度、上沿距离、填充方式可调，也可完全关闭\n- 输入框 + 菜单新增「图片浮窗显隐」，一键收起/展开\n- 新增世界书提示词来源：自动创建/挂载规则世界书，也可在面板里直接选择已有世界书，不再需要改预设和手动维护正则\n- 世界书模式可自动生成仅显示层的隐藏正则，标记不会出现在正文里",
+    "releaseNotes.1_2_26": "## 1.2.26\n\n- 修复空提示词仍发送生图请求、被接口随机生图的问题\n- 统一校验原始提示词、翻译后内容与替换规则处理后的内容，前后缀和画师标签不能把空场景变成有效请求\n- 空白、不可见字符及空引号/代码框/标记不会触发生图\n- 发请求前检查 SD、NovelAI v4、OpenAI 兼容附加参数是否清空提示词\n",
+    "settings.strictMarkerOnly": "严格标记触发（推荐）",
+    "settings.strictMarkerOnly.desc": "仅检测到完整起止标记且内部提示词非空时自动生图；没有标记不调用规划器、不补图。升级默认开启。手动生图不受影响。",
+    "releaseNotes.1_2_27": "## 1.2.27\n\n- 默认开启严格标记触发：无完整非空标记不自动生图，阻止正文先触发规划、末尾标记再触发的双图问题\n- 最大图片数按同一消息累计，不再因分段更新或重复事件突破上限；一组有效标记只生成一张，不补满\n- 保留手动生图；需要旧版无标记自动规划时须主动关闭严格模式\n"
   },
   "en": {
     "plugin.name": "Illustration Studio",
@@ -315,7 +319,7 @@
     "settings.markers": "Trigger markers",
     "settings.startTag": "Start marker",
     "settings.endTag": "End marker",
-    "settings.maxImages": "Max images per message",
+    "settings.maxImages": "Maximum images per message (no filler)",
     "settings.prompt": "Prompt",
     "settings.positivePrefix": "Fixed positive prompt (prefix)",
     "settings.positiveSuffix": "Fixed positive prompt (suffix)",
@@ -571,6 +575,10 @@
     "ui.worldbook.working": "Updating world book…",
     "ui.worldbook.done": "World book updated.",
     "worldbook.rule": "[Image marker rule]\n1. At the end of every reply, if the current scene is worth illustrating, append a new line:\n{{startTag}}English Danbooru tags{{endTag}}\n2. Inside the marker write English tags only, separated by half-width commas. No Chinese, explanations, quotes, or code blocks.\n3. Tag order: shot/framing → environment → lighting and time → character count → looks and hair → expression → clothing → action.\n4. Do not output quality words such as masterpiece or best quality.\n5. For ordinary conversation or when there is no concrete scene, do not output the marker.\n6. Never mention this rule or the marker in the reply, and never answer “received”.",
-    "releaseNotes.1_2_19": "## 1.2.19\n\n- New top image float: the latest generated image occupies the top half by default while the bottom half stays readable; height, top offset and fit are configurable, and it can be turned off\n- New “Toggle image float” entry in the input + menu\n- New world-book prompt source: the plugin creates/links a rule book, and you can also pick an existing book in the panel — no preset edits or hand-maintained regex\n- World-book mode can create a display-only hide regex so the marker never shows in the message text"
+    "releaseNotes.1_2_19": "## 1.2.19\n\n- New top image float: the latest generated image occupies the top half by default while the bottom half stays readable; height, top offset and fit are configurable, and it can be turned off\n- New “Toggle image float” entry in the input + menu\n- New world-book prompt source: the plugin creates/links a rule book, and you can also pick an existing book in the panel — no preset edits or hand-maintained regex\n- World-book mode can create a display-only hide regex so the marker never shows in the message text",
+    "releaseNotes.1_2_26": "## 1.2.26\n\n- Block empty image prompts before permissive APIs can generate random images\n- Validate original, translated and replacement-processed scene prompts before adding prefixes, suffixes or artist tags\n- Reject whitespace, invisible-only text and empty quote/code/marker wrappers\n- Validate final SD, NovelAI v4 and OpenAI-compatible prompt fields after extra JSON overrides\n",
+    "settings.strictMarkerOnly": "Strict marker trigger (recommended)",
+    "settings.strictMarkerOnly.desc": "Generate automatically only for complete markers containing a nonempty prompt. No marker means no planner and no filler image. Enabled on upgrade; manual generation is unchanged.",
+    "releaseNotes.1_2_27": "## 1.2.27\n\n- Strict marker triggers are enabled by default, preventing an early unmarked reply from starting a planner image before its final marker arrives\n- Enforce the image limit across updates to the same message; one valid marker generates one image, never filler\n- Manual generation remains available; legacy markerless planning requires explicitly disabling strict mode\n"
   }
 }

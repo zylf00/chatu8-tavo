@@ -4,14 +4,14 @@
   "name": {
     "$t": "plugin.name"
   },
-  "version": "1.2.25",
+  "version": "1.2.27",
   "entry": "entry.js",
   "author": "从前跟你一样",
   "description": {
     "$t": "plugin.description"
   },
   "releaseNotes": {
-    "$t": "releaseNotes.1_2_25"
+    "$t": "releaseNotes.1_2_27"
   },
   "minAppVersion": "1.10.0",
   "localization": {
@@ -116,6 +116,18 @@
             "$t": "settings.autoGenerate.desc"
           },
           "default": true
+        },
+        {
+          "key": "strictMarkerOnly",
+          "type": "switch",
+          "label": {
+            "$t": "settings.strictMarkerOnly"
+          },
+          "description": {
+            "$t": "settings.strictMarkerOnly.desc"
+          },
+          "default": true,
+          "when": "config.autoGenerate"
         },
         {
           "key": "startTag",
@@ -282,7 +294,7 @@
             "$t": "settings.autoIllustrate.desc"
           },
           "default": true,
-          "when": "config.autoGenerate && config.promptSource == 'planner'"
+          "when": "config.autoGenerate && !config.strictMarkerOnly && config.promptSource == \"planner\""
         },
         {
           "key": "autoIllustrateMode",

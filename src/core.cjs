@@ -41,7 +41,7 @@ function extractMarkers(text, cfg = {}) {
     at = b + end.length;
     if (fences.some(([x, y]) => a >= x && a < y)) continue;
     const prompt = text.slice(a + start.length, b).trim();
-    if (!prompt || prompt.length > 4000) continue;
+    if (!hasPrompt(prompt) || prompt.length > 4000) continue;
     if (/(?:https?:\/\/)|(?:data:image)/i.test(prompt)) continue;
     result.push({ start: a, end: at, prompt, raw: text.slice(a, at) });
   }
@@ -91,8 +91,22 @@ function artistTags(cfg) {
   return out.join(', ');
 }
 
+function hasPrompt(prompt) {
+  // Ignore invisible controls and empty Markdown/quote/tag delimiters only for
+  // validation. Keep valid LoRA, weighted tags, Unicode and emoji unchanged.
+  return typeof prompt === 'string' && Boolean(prompt
+    .replace(/[\s\p{Cf}\p{Cc}\u034f\uFE00-\uFE0F\u2800]/gu, '')
+    .replace(/["'“”‘’`*_#,，;；()[\]{}<>]/g, ''));
+}
+
+function requirePrompt(prompt) {
+  if (!hasPrompt(prompt)) throw error('EMPTY_PROMPT');
+  return prompt.trim();
+}
+
 function buildPrompt(cfg, prompt, opts = {}) {
-  const replaced = applyReplacements(prompt, opts.replaceRules || cfg.replaceRules);
+  requirePrompt(prompt);
+  const replaced = requirePrompt(applyReplacements(prompt, opts.replaceRules || cfg.replaceRules));
   const artist = artistTags(cfg);
   const existing = (String(cfg.positivePrefix || '') + ', ' + String(replaced || '')).toLowerCase();
   const artistPart = artist && !existing.includes(artist.toLowerCase()) ? artist : '';
@@ -160,6 +174,8 @@ module.exports = {
   extractMarkers,
   normalizeRules,
   applyReplacements,
+  hasPrompt,
+  requirePrompt,
   buildPrompt,
   artistTags,
   stableHash,

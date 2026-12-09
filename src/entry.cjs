@@ -99,6 +99,11 @@ function config() {
   return tavo.plugin.config.all();
 }
 
+function strictMarkers(cfg) {
+  // Missing values in upgraded installations must be safe as well.
+  return cfg.strictMarkerOnly !== false && cfg.strictMarkerOnly !== 'false';
+}
+
 function promptSourceOf(cfg) {
   const value = String((cfg && cfg.promptSource) || 'planner');
   return value === 'preset' ? 'worldbook' : value;
@@ -485,6 +490,7 @@ async function discardImage(result) {
 }
 
 async function generateImage(prompt, options = {}) {
+  prompt = core.requirePrompt(prompt);
   const cfg = await effectiveConfig();
   const source = await translatePrompt(prompt, cfg);
   const artist = await artistSettings(cfg);
@@ -602,16 +608,23 @@ async function lastCharacterId() {
 
 async function illustrateMessage(message, options = {}) {
   const cfg = await effectiveConfig();
+  const current = await tavo.message.get(message.id);
+  if (!current || current.role !== 'assistant' || current.hidden) return { count: 0 };
+  message = Object.assign({}, current);
   const markers = core.extractMarkers(message.content, cfg);
   if (!markers.length) return { count: 0 };
   const id = await chatId();
   const epoch = chatEpoch;
   const done = (await tavo.variable.get(K.done)) || {};
+  const messageKey = String(id) + ':' + String(message.id) + ':';
+  const limit = Math.max(1, Math.min(5, Number(cfg.maxImages) || 2));
+  let generated = Object.keys(done).filter(key => key.startsWith(messageKey)).length;
   let count = 0;
   let offset = 0;
 
   for (const marker of markers) {
     if (epoch !== chatEpoch) break;
+    if (generated >= limit) break;
     const key = core.markerKey(id, message.id, marker.prompt);
     if (done[key] || inflight.has(key)) continue;
     inflight.add(key);
@@ -642,6 +655,7 @@ async function illustrateMessage(message, options = {}) {
         }
       }
       done[key] = result.path;
+      generated += 1;
       await tavo.variable.set(K.done, pruneMap(done));
       await addGallery({
         id: 'img-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
@@ -776,7 +790,7 @@ async function autoIllustrate(message, cfg) {
   const id = await chatId();
   const epoch = chatEpoch;
   const effective = await effectiveConfig();
-  if (!effective.autoGenerate || !effective.autoIllustrate) return { skipped: true };
+  if (strictMarkers(effective) || !effective.autoGenerate || !effective.autoIllustrate) return { skipped: true };
   const key = id + ':' + message.id;
   const done = (await tavo.variable.get(K.auto)) || {};
   if (done[key] || inflight.has('auto:' + key)) return { skipped: true };
@@ -786,6 +800,7 @@ async function autoIllustrate(message, cfg) {
   try {
     const plan = await planAutoPrompt(effective);
     if (epoch !== chatEpoch) return { skipped: true };
+    if (strictMarkers(config())) return { skipped: true, reason: 'strict-markers' };
     if (!plan.prompt) {
       const reason = plan.refusal ? 'refusal' : plan.noImage ? 'no_image' : 'empty';
       done[key] = { status: 'skip', reason, at: new Date().toISOString() };
@@ -845,8 +860,7 @@ async function handleCommand(action, payload, requestId) {
   const cfg = await effectiveConfig();
   switch (action) {
     case 'generate': {
-      const prompt = String(payload.prompt || '').trim();
-      if (!prompt) throw Object.assign(new Error('EMPTY_PROMPT'), { code: 'EMPTY_PROMPT' });
+      const prompt = core.requirePrompt(payload.prompt);
       status(true, 'generating');
       const chatAtStart = await chatId();
       const epoch = chatEpoch;
@@ -1288,11 +1302,16 @@ function handleNewMessage(message, source) {
   try { markers = core.extractMarkers(content, cfg); } catch (_) { markers = []; }
   if (markers.length) {
     mark('marker');
-    if (cfg.autoGenerate) enqueue(() => illustrateMessage(message));
+    if (cfg.autoGenerate) {
+      const epoch = chatEpoch;
+      enqueue(() => epoch === chatEpoch && config().enabled && config().autoGenerate
+        ? illustrateMessage(message) : undefined);
+    }
     return 'marker';
   }
   if (core.isRefusal(content)) { mark('refusal'); return 'refusal'; }
   if (promptSourceOf(cfg) === 'worldbook') { mark('worldbook-only'); return 'worldbook-only'; }
+  if (strictMarkers(cfg)) { mark('strict-markers'); return 'strict-markers'; }
   if (!cfg.autoGenerate || !cfg.autoIllustrate) { mark('auto-off'); return 'auto-off'; }
   if (info.hasImage) { mark('has-image'); return 'has-image'; }
   if (content.trim().length < 20) { mark('too-short'); return 'too-short'; }

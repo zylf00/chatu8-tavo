@@ -35,7 +35,7 @@ function boot(url, messages, overrides = {}, hooks = {}) {
       i18n: { t: key => key, onChange: () => () => {} },
       config: {
         all: () => Object.assign({
-          enabled: true, autoGenerate: true, mode: 'sd', sdUrl: url,
+          enabled: true, autoGenerate: true, strictMarkerOnly: false, mode: 'sd', sdUrl: url,
           startTag: 'image###', endTag: '###', maxImages: 2,
           width: 512, height: 512, steps: 8, cfgScale: 4, seed: -1, timeout: 30,
           negativePrompt: 'lowres', positivePrefix: '', positiveSuffix: '',

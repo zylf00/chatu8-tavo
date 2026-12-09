@@ -11,6 +11,7 @@
 
 const { unzipSync } = require('fflate');
 const http = require('./http.cjs');
+const { requirePrompt, hasPrompt } = require('./core.cjs');
 
 const { error, joinUrl, request, readBytes, readJSON, ensureOk, base64ToBytes,
   bytesToBase64, mediaResult, downloadMedia, parseExtra, replaceWorkflow } = http;
@@ -33,6 +34,7 @@ function dimensions(cfg) {
 }
 
 function common(cfg, prompt, opts = {}) {
+  requirePrompt(prompt);
   const { width, height } = dimensions(cfg);
   const pieces = [value(cfg, 'positivePrefix', ''), prompt, value(cfg, 'positiveSuffix', '')]
     .map(item => String(item || '').trim())
@@ -81,7 +83,9 @@ function sdPayload(cfg, v) {
   }
   payload.send_images = true;
   payload.save_images = false;
-  return Object.assign(payload, parseExtra(cfg.sdExtra));
+  Object.assign(payload, parseExtra(cfg.sdExtra));
+  requirePrompt(payload.prompt);
+  return payload;
 }
 
 async function sd(cfg, prompt, opts) {
@@ -139,7 +143,11 @@ function novelaiParameters(cfg, v) {
       legacy_uc: false,
     };
   }
-  return Object.assign(params, parseExtra(cfg.novelaiExtra));
+  Object.assign(params, parseExtra(cfg.novelaiExtra));
+  if (Object.prototype.hasOwnProperty.call(params, 'v4_prompt')) {
+    requirePrompt(params.v4_prompt && params.v4_prompt.caption && params.v4_prompt.caption.base_caption);
+  }
+  return params;
 }
 
 function firstImageFromZip(bytes) {
@@ -370,13 +378,17 @@ async function banana(cfg, prompt, opts) {
 
   if (format === 'chat') {
     const url = apiUrl(base, '/chat/completions');
+    const body = Object.assign({ model, messages: [{ role: 'user', content: v.prompt }] }, extra);
+    const hasUserPrompt = Array.isArray(body.messages) && body.messages.some(message => {
+      if (!message || message.role !== 'user') return false;
+      if (typeof message.content === 'string') return hasPrompt(message.content);
+      return Array.isArray(message.content) && message.content.some(part => part && part.type === 'text' && hasPrompt(part.text));
+    });
+    if (!hasUserPrompt) throw error('EMPTY_PROMPT');
     const response = await request(url, {
       method: 'POST',
       headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
-      body: JSON.stringify(Object.assign({
-        model,
-        messages: [{ role: 'user', content: v.prompt }],
-      }, extra)),
+      body: JSON.stringify(body),
     }, { signal: opts.signal, timeout: v.timeout, fetchImpl: opts.fetchImpl });
     await ensureOk(response);
     const data = await readJSON(response);
@@ -413,16 +425,18 @@ async function banana(cfg, prompt, opts) {
   }
 
   const url = apiUrl(base, value(cfg, 'bananaGenerationsEndpoint', '/images/generations'));
+  const body = Object.assign({
+    model,
+    prompt: v.prompt,
+    n: 1,
+    size,
+    response_format: value(cfg, 'bananaResponseFormat', 'b64_json') === 'url' ? 'url' : 'b64_json',
+  }, extra);
+  requirePrompt(body.prompt);
   const response = await request(url, {
     method: 'POST',
     headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
-    body: JSON.stringify(Object.assign({
-      model,
-      prompt: v.prompt,
-      n: 1,
-      size,
-      response_format: value(cfg, 'bananaResponseFormat', 'b64_json') === 'url' ? 'url' : 'b64_json',
-    }, extra)),
+    body: JSON.stringify(body),
   }, { signal: opts.signal, timeout: v.timeout, fetchImpl: opts.fetchImpl });
   await ensureOk(response);
   return parseOpenAIImage(await readJSON(response), model, {
@@ -457,7 +471,7 @@ async function testConnection(cfg, opts = {}) {
 }
 
 async function generate(cfg, prompt, opts = {}) {
-  if (typeof prompt !== 'string' || !prompt.trim()) throw error('EMPTY_PROMPT');
+  requirePrompt(prompt);
   switch (cfg.mode) {
     case 'sd': return sd(cfg, prompt.trim(), opts);
     case 'novelai': return novelai(cfg, prompt.trim(), opts);
